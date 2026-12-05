@@ -1,0 +1,128 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >> endobj
+4 0 obj << /Length 4145 >> stream
+BT
+/F2 16 Tf
+1 0 0 1 46 795 Tm
+(KASANI MANIKANTA) Tj
+/F1 10 Tf
+1 0 0 1 46 773.8 Tm
+(Aspiring AI Engineer | Full-Stack Developer | Generative AI Developer) Tj
+/F1 9 Tf
+1 0 0 1 46 758.5999999999999 Tm
+(Guntur, Andhra Pradesh, India  |  kasanimanikanta2005@gmail.com  |  +91 7013233556) Tj
+/F1 9 Tf
+1 0 0 1 46 744.3999999999999 Tm
+(GitHub: github.com/Mani1122831  |  LinkedIn: linkedin.com/in/kasani-manikanta-377a99336) Tj
+/F2 11 Tf
+1 0 0 1 46 722.1999999999998 Tm
+(CAREER PROFILE) Tj
+/F1 9.5 Tf
+1 0 0 1 46 705.9999999999998 Tm
+(Final-year B.Tech Computer Science and Engineering student \(graduating 2027\) focused on) Tj
+/F1 9.5 Tf
+1 0 0 1 46 691.2999999999997 Tm
+(Generative AI, Agentic AI, RAG pipelines, and full-stack product engineering.) Tj
+/F2 11 Tf
+1 0 0 1 46 670.5999999999997 Tm
+(EDUCATION) Tj
+/F2 9.5 Tf
+1 0 0 1 46 654.3999999999996 Tm
+(B.Tech - Computer Science and Engineering | KHIT, JNTU \(Expected 2027\) | CGPA: 8.04 / 10) Tj
+/F1 9.5 Tf
+1 0 0 1 46 639.6999999999996 Tm
+(Intermediate - MPC | Sri Chaitanya Junior College, Guntur \(2023\) | 88%) Tj
+/F1 9.5 Tf
+1 0 0 1 46 624.9999999999995 Tm
+(Secondary School Education | SHKVPBR School \(2021\) | 79%) Tj
+/F2 11 Tf
+1 0 0 1 46 604.2999999999995 Tm
+(TECHNICAL SKILLS) Tj
+/F1 9.5 Tf
+1 0 0 1 46 588.0999999999995 Tm
+(Programming: Python, Java, C, C++, SQL, JavaScript) Tj
+/F1 9.5 Tf
+1 0 0 1 46 573.3999999999994 Tm
+(Frontend: HTML5, CSS3, JavaScript, Responsive Web Design) Tj
+/F1 9.5 Tf
+1 0 0 1 46 558.6999999999994 Tm
+(AI / ML & GenAI: Generative AI, Google Gemini, NLP, BERT, Transformers, RAG, AI Agents, LangChain) Tj
+/F1 9.5 Tf
+1 0 0 1 46 543.9999999999993 Tm
+(Cloud & Tools: Google Cloud Platform, Streamlit, MongoDB, PostgreSQL, Git, GitHub, VS Code, Jupyter) Tj
+/F1 9.5 Tf
+1 0 0 1 46 529.2999999999993 Tm
+(CS Fundamentals: DSA, Computer Networks, DBMS, OOP, Machine Learning, Cloud Computing) Tj
+/F2 11 Tf
+1 0 0 1 46 508.5999999999992 Tm
+(SELECTED PROJECTS) Tj
+/F2 9.5 Tf
+1 0 0 1 46 492.39999999999924 Tm
+(1. AgriTrade Hub AI \(SIH 2026 - SIH26033\) | React, TypeScript, Express, MongoDB, Gemini) Tj
+/F1 9 Tf
+1 0 0 1 46 477.69999999999925 Tm
+(   Intelligent agricultural marketplace connecting farmers/FPOs with buyers, OTP auth, Leaflet) Tj
+/F1 9 Tf
+1 0 0 1 46 463.49999999999926 Tm
+(   logistics visualization, voice assistant & Google Sheets sync. Live: agritadehub.vercel.app) Tj
+/F2 9.5 Tf
+1 0 0 1 46 449.2999999999993 Tm
+(2. FOODOVA | React, Node.js, Express, MongoDB, Google Gemini, Nodemailer) Tj
+/F1 9 Tf
+1 0 0 1 46 434.5999999999993 Tm
+(   Full-stack food e-commerce app with OTP recovery, order receipts, Gemini assistant & gesture UI.) Tj
+/F2 9.5 Tf
+1 0 0 1 46 420.3999999999993 Tm
+(3. AI Resume Analyzer | Python, Streamlit, Google Gemini, pypdf) Tj
+/F1 9 Tf
+1 0 0 1 46 405.6999999999993 Tm
+(   Evidence-based PDF resume vs job description analyzer with prompt-injection guards & reports.) Tj
+/F2 9.5 Tf
+1 0 0 1 46 391.4999999999993 Tm
+(4. AI Customer Support Chatbot \(Smartify AI\) | Python, Streamlit, Gemini, NumPy, pypdf) Tj
+/F1 9 Tf
+1 0 0 1 46 376.79999999999933 Tm
+(   PDF-grounded RAG support assistant using chunking & cosine similarity with page citations.) Tj
+/F2 9.5 Tf
+1 0 0 1 46 362.59999999999934 Tm
+(5. AI Coding Assistant | Python, Streamlit, Google Gemini, MongoDB) Tj
+/F1 9 Tf
+1 0 0 1 46 347.89999999999935 Tm
+(   7-mode coding assistant with bcrypt auth, reset tokens & secret redaction before persistence.) Tj
+/F2 9.5 Tf
+1 0 0 1 46 333.69999999999936 Tm
+(6. Enterprise Agentic RAG | Python, FastAPI, Gemini/Vertex AI, PostgreSQL \(pgvector\), Redis, Next.js) Tj
+/F1 9 Tf
+1 0 0 1 46 318.9999999999994 Tm
+(   Multi-agent RAG architecture with hybrid vector+BM25 retrieval, RBAC & safety evaluation.) Tj
+/F2 11 Tf
+1 0 0 1 46 298.7999999999994 Tm
+(INTERNSHIPS & LEARNING PROGRAMS) Tj
+/F1 9 Tf
+1 0 0 1 46 282.5999999999994 Tm
+(APSCHE Virtual Internship | L4 Solutions Internship | AI/ML Internship | NPTEL HCI) Tj
+/F1 9 Tf
+1 0 0 1 46 268.3999999999994 Tm
+(Google Cloud Generative AI Learning Program | Google Cloud Learning Programs | CodeTantra | CII AI/ML) Tj
+/F1 9 Tf
+1 0 0 1 46 254.19999999999942 Tm
+(Languages: English, Telugu, Hindi) Tj
+ET
+endstream endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000004448 00000 n 
+0000004518 00000 n 
+trailer << /Size 7 /Root 1 0 R >>
+startxref
+4593
+%%EOF

@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #0b0b0d;
+  --bg-charcoal: #131317;
+  --bg-elevated: #1a1a20;
+  --ink-ivory: #f2efe9;
+  --ink-pewter: #b8b3aa;
+  --ink-ash: #9e9990;
+  --accent-bronze: #c8a97e;
+  --accent-bronze-deep: #7b5e34;
+  --hairline: rgba(242, 239, 233, 0.11);
+  --hairline-strong: rgba(242, 239, 233, 0.24);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Quick View Light Paper Surface */
+  --paper-bg: #f6f4ef;
+  --paper-surface: #ffffff;
+  --paper-ink: #141417;
+  --paper-muted: #4b4944;
+  --paper-hairline: rgba(20, 20, 23, 0.14);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-obsidian);
+    color: var(--ink-ivory);
+    scroll-behavior: smooth;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  body {
+    background-color: var(--bg-obsidian);
+    color: var(--ink-ivory);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--accent-bronze);
+    color: var(--bg-obsidian);
+  }
+}
+
+.font-display {
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focus indicators — high visibility for keyboard navigation */
+:focus-visible {
+  outline: 2px solid var(--accent-bronze);
+  outline-offset: 3px;
+}
+
+/* Architectural Grid Hairlines */
+.frame-border {
+  border-color: var(--hairline);
+}
+
+/* Skip Link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--ink-ivory);
+  color: var(--bg-obsidian);
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 6px;
+  transition: top 160ms var(--ease-editorial);
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+/* Native Scroll-Driven Reveal Enhancement (modern-web-guidance compliant) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes frame-settle {
+      entry 0% {
+        transform: translateY(10px);
+      }
+      entry 100% {
+        transform: translateY(0);
+      }
+    }
+
+    .scroll-reveal-native {
+      animation: frame-settle auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 22%;
+    }
+  }
+}
+
+/* Reduced motion: keep final states visible and remove spatial motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .scroll-reveal-native {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Print Styles for Quick View / Resume */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #141417 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Native Dialog Backdrop */
+dialog::backdrop {
+  background: rgba(8, 8, 10, 0.78);
+  backdrop-filter: blur(6px);
+}
