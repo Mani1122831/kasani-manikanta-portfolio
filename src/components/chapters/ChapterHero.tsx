@@ -2,7 +2,13 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
-import { ArrowDownRight, FileDown, FastForward, MapPin } from "lucide-react";
+import {
+  ArrowDownRight,
+  FastForward,
+  FileDown,
+  MapPin,
+  RotateCcw,
+} from "lucide-react";
 import { personalIdentity } from "@/data/portfolio";
 import { MonogramMark } from "../MonogramMark";
 import { MagneticWrap } from "../MagneticButton";
@@ -16,12 +22,14 @@ const HeroLightField = dynamic(
 interface ChapterHeroProps {
   introSkipped: boolean;
   onSkipIntro: () => void;
+  onReplayIntro: () => void;
   onOpenQuickView: () => void;
 }
 
 export function ChapterHero({
   introSkipped,
   onSkipIntro,
+  onReplayIntro,
   onOpenQuickView,
 }: ChapterHeroProps) {
   return (
@@ -30,7 +38,7 @@ export function ChapterHero({
       aria-labelledby="hero-heading"
       className="relative flex min-h-[calc(100svh-68px)] flex-col justify-between overflow-hidden border-b border-[var(--hairline)] px-4 pb-10 pt-8 sm:px-6 lg:px-10 lg:pb-14 lg:pt-12"
     >
-      {/* Dynamic Three.js Shader Light Field with Graceful Fallback */}
+      {/* Dynamic Three.js 3D Prism + GLSL Shader Light Field */}
       <HeroLightField paused={introSkipped} />
 
       {/* Optical Frame Hairlines */}
@@ -47,13 +55,18 @@ export function ChapterHero({
       <div className="relative z-10 mx-auto my-auto grid w-full max-w-[1360px] grid-cols-1 items-end gap-10 py-10 lg:grid-cols-12 lg:gap-8 lg:py-16">
         <div className="lg:col-span-8">
           <div className="mb-6 flex flex-wrap items-center gap-3">
-            <MonogramMark size={44} className="text-[var(--ink-ivory)]" />
+            <MonogramMark
+              size={46}
+              animated={!introSkipped}
+              className="text-[var(--ink-ivory)]"
+            />
             <div className="border-l border-[var(--hairline-strong)] pl-3">
               <p className="text-sm font-medium tracking-wide text-[var(--ink-ivory)]">
                 {personalIdentity.fullName.toUpperCase()}
               </p>
               <p className="font-mono-tech text-xs text-[var(--ink-pewter)]">
-                {personalIdentity.status} · Graduation {personalIdentity.graduationYear}
+                {personalIdentity.status} · Graduation{" "}
+                {personalIdentity.graduationYear}
               </p>
             </div>
           </div>
@@ -62,10 +75,23 @@ export function ChapterHero({
             id="hero-heading"
             className="hero-reveal font-display text-[clamp(2.5rem,7vw,6.25rem)] font-semibold leading-[0.96] tracking-[-0.03em] text-[var(--ink-ivory)]"
           >
-            AI ENGINEER
-            <br />
-            <span className="font-serif-editorial font-normal text-[var(--accent-bronze)]">
-              in the making.
+            <span className="block overflow-hidden pb-1">
+              <span
+                className={`inline-block ${
+                  introSkipped ? "" : "hero-line-animate"
+                }`}
+              >
+                AI ENGINEER
+              </span>
+            </span>
+            <span className="block overflow-hidden pb-2">
+              <span
+                className={`font-serif-editorial inline-block font-normal text-[var(--accent-bronze)] ${
+                  introSkipped ? "" : "hero-line-animate-delay"
+                }`}
+              >
+                in the making.
+              </span>
             </span>
           </h1>
 
@@ -147,7 +173,10 @@ export function ChapterHero({
               <div className="flex items-start justify-between gap-4">
                 <dt className="text-[var(--ink-ash)]">Location</dt>
                 <dd className="inline-flex items-center gap-1 text-right text-[var(--ink-pewter)]">
-                  <MapPin className="h-3.5 w-3.5 text-[var(--accent-bronze)]" aria-hidden="true" />
+                  <MapPin
+                    className="h-3.5 w-3.5 text-[var(--accent-bronze)]"
+                    aria-hidden="true"
+                  />
                   <span>Guntur, AP, India</span>
                 </dd>
               </div>
@@ -167,9 +196,14 @@ export function ChapterHero({
                 <span>Skip intro</span>
               </button>
             ) : (
-              <span className="font-mono-tech text-xs text-[var(--ink-ash)]">
-                Motion settled
-              </span>
+              <button
+                type="button"
+                onClick={onReplayIntro}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--hairline)] px-3 py-1.5 font-mono-tech text-xs text-[var(--ink-pewter)] transition-colors hover:border-[var(--hairline-strong)] hover:text-[var(--ink-ivory)]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Enable motion</span>
+              </button>
             )}
           </div>
         </aside>

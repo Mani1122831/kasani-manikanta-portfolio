@@ -1,7 +1,11 @@
 import json
 import pathlib
 
-for fname in ["lighthouse-desktop.json", "lighthouse-mobile.json"]:
+for fname in [
+    "lighthouse-v2-desktop.json",
+    "lighthouse-v2-casestudy.json",
+    "lighthouse-v2-mobile.json",
+]:
     p = pathlib.Path("D:/best-website/docs") / fname
     if not p.exists():
         print(fname, "not ready yet")
@@ -24,10 +28,3 @@ for fname in ["lighthouse-desktop.json", "lighthouse-mobile.json"]:
     ]:
         aud = d.get("audits", {}).get(ak, {})
         print(f"  {ak}: {aud.get('displayValue')} (score={aud.get('score')})")
-    for cat in ["accessibility", "seo", "best-practices", "performance"]:
-        c = d.get("categories", {}).get(cat, {})
-        if (c.get("score") or 1) < 1:
-            for ref in c.get("auditRefs", []):
-                aud = d.get("audits", {}).get(ref["id"], {})
-                if aud.get("score") is not None and aud.get("score") < 0.9:
-                    print(f"  LOW [{cat}] {ref['id']}: {aud.get('title')} ({aud.get('displayValue')})")

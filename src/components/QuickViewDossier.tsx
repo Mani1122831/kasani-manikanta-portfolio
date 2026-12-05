@@ -238,6 +238,13 @@ export function QuickViewDossier({
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-3 text-xs font-medium">
+                    <a
+                      href={`/work/${project.id}`}
+                      className="inline-flex items-center gap-1 text-[var(--paper-ink)] underline"
+                    >
+                      Case Study
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    </a>
                     {project.githubUrl && (
                       <a
                         href={project.githubUrl}

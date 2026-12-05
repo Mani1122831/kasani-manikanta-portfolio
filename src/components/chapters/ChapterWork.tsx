@@ -1,40 +1,26 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Github, Maximize2, X } from "lucide-react";
-import { projectsData, type ProjectCaseStudy } from "@/data/portfolio";
+import React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowRight, ArrowUpRight, Github } from "lucide-react";
+import { projectsData } from "@/data/portfolio";
 import { ProjectVisual } from "../ProjectVisuals";
+import {
+  navigateWithViewTransition,
+  savePortfolioScrollPosition,
+} from "@/lib/motion";
 
 export function ChapterWork() {
-  const [activeProject, setActiveProject] =
-    useState<ProjectCaseStudy | null>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (activeProject) {
-      if (!dialog.open) {
-        dialog.showModal();
-      }
-      document.body.style.overflow = "hidden";
-    } else {
-      if (dialog.open) {
-        dialog.close();
-      }
-      document.body.style.overflow = "";
-    }
-
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [activeProject]);
-
-  const handleBackdropClick = (e: React.MouseEvent<HTMLDialogElement>) => {
-    if (e.target === dialogRef.current) {
-      setActiveProject(null);
-    }
+  const handleOpenCaseStudy = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    slug: string
+  ) => {
+    e.preventDefault();
+    savePortfolioScrollPosition();
+    navigateWithViewTransition(router.push, `/work/${slug}`);
   };
 
   return (
@@ -64,8 +50,9 @@ export function ChapterWork() {
             </span>
           </h2>
           <p className="max-w-[52ch] text-sm leading-relaxed text-[var(--ink-pewter)] sm:text-base lg:col-span-5">
-            Every case study below reflects actual repository code — documenting
-            the real problem, implementation constraints, and verified links.
+            Every case study below reflects actual repository code — open any
+            project for its full-screen scrollable breakdown, development
+            process, and architecture walkthrough.
           </p>
         </div>
 
@@ -108,7 +95,13 @@ export function ChapterWork() {
                       id={`project-title-${project.id}`}
                       className="text-2xl font-medium tracking-tight text-[var(--ink-ivory)] sm:text-3xl"
                     >
-                      {project.name}
+                      <Link
+                        href={`/work/${project.id}`}
+                        onClick={(e) => handleOpenCaseStudy(e, project.id)}
+                        className="transition-colors hover:text-[var(--accent-bronze)]"
+                      >
+                        {project.name}
+                      </Link>
                     </h3>
                     <p className="mt-1 font-serif-editorial text-lg text-[var(--ink-pewter)]">
                       {project.tagline}
@@ -139,14 +132,14 @@ export function ChapterWork() {
 
                   {/* Actions */}
                   <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setActiveProject(project)}
+                    <Link
+                      href={`/work/${project.id}`}
+                      onClick={(e) => handleOpenCaseStudy(e, project.id)}
                       className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--ink-ivory)] px-4 py-2 text-xs font-medium text-[var(--bg-obsidian)] transition-colors hover:bg-[var(--accent-bronze)] sm:text-sm"
                     >
-                      <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Open case study</span>
-                    </button>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
 
                     {project.githubUrl && (
                       <a
@@ -180,10 +173,16 @@ export function ChapterWork() {
                     reversed ? "lg:order-1" : "lg:order-2"
                   }`}
                 >
-                  <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--bg-charcoal)] p-4 sm:p-5">
+                  <div className="group rounded-2xl border border-[var(--hairline)] bg-[var(--bg-charcoal)] p-4 transition-colors duration-300 hover:border-[var(--hairline-strong)] sm:p-5">
                     <div className="mb-3 flex items-center justify-between font-mono-tech text-[11px] text-[var(--ink-ash)]">
                       <span>{project.status}</span>
-                      <span>Interactive architecture</span>
+                      <Link
+                        href={`/work/${project.id}`}
+                        onClick={(e) => handleOpenCaseStudy(e, project.id)}
+                        className="text-[var(--ink-pewter)] transition-colors hover:text-[var(--accent-bronze)]"
+                      >
+                        Full presentation →
+                      </Link>
                     </div>
                     <ProjectVisual project={project} />
                   </div>
@@ -193,148 +192,6 @@ export function ChapterWork() {
           })}
         </div>
       </div>
-
-      {/* Native Accessible Case Study Dialog */}
-      <dialog
-        ref={dialogRef}
-        onCancel={() => setActiveProject(null)}
-        onClick={handleBackdropClick}
-        aria-labelledby="dialog-project-title"
-        className="m-auto max-h-[90svh] w-[min(92vw,880px)] overflow-y-auto rounded-2xl border border-[var(--hairline-strong)] bg-[var(--bg-charcoal)] p-0 text-[var(--ink-ivory)] shadow-2xl"
-      >
-        {activeProject && (
-          <div className="p-6 sm:p-8">
-            <div className="flex items-start justify-between gap-4 border-b border-[var(--hairline)] pb-5">
-              <div>
-                <p
-                  className="font-mono-tech text-xs"
-                  style={{ color: activeProject.accentHex }}
-                >
-                  CASE STUDY {activeProject.index} · {activeProject.category}
-                </p>
-                <h1
-                  id="dialog-project-title"
-                  className="mt-1 text-2xl font-medium tracking-tight text-[var(--ink-ivory)] sm:text-3xl"
-                >
-                  {activeProject.name}
-                </h1>
-                <p className="mt-1 font-serif-editorial text-lg text-[var(--ink-pewter)]">
-                  {activeProject.tagline}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setActiveProject(null)}
-                aria-label="Close case study"
-                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[var(--hairline)] bg-[var(--bg-obsidian)] text-[var(--ink-pewter)] transition-colors hover:text-[var(--ink-ivory)]"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="mt-6 space-y-6">
-              <ProjectVisual project={activeProject} />
-
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div className="rounded-xl border border-[var(--hairline)] bg-[var(--bg-obsidian)] p-5">
-                  <h2 className="font-mono-tech text-xs text-[var(--accent-bronze)]">
-                    Problem addressed
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-pewter)]">
-                    {activeProject.problem}
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-[var(--hairline)] bg-[var(--bg-obsidian)] p-5">
-                  <h2 className="font-mono-tech text-xs text-[var(--accent-bronze)]">
-                    My contribution
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-pewter)]">
-                    {activeProject.contribution}
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-[var(--hairline)] bg-[var(--bg-obsidian)] p-5">
-                  <h2 className="font-mono-tech text-xs text-[var(--accent-bronze)]">
-                    Engineering challenges
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-pewter)]">
-                    {activeProject.challenges}
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-[var(--hairline)] bg-[var(--bg-obsidian)] p-5">
-                  <h2 className="font-mono-tech text-xs text-[var(--accent-bronze)]">
-                    Implemented solutions
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-pewter)]">
-                    {activeProject.solution}
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <h2 className="font-mono-tech text-xs text-[var(--ink-pewter)]">
-                  Verified capabilities
-                </h2>
-                <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {activeProject.highlights.map((item) => (
-                    <li
-                      key={item}
-                      className="rounded-lg border border-[var(--hairline)] bg-[var(--bg-obsidian)] px-3.5 py-2.5 text-sm text-[var(--ink-ivory)]"
-                    >
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
-                <h2 className="font-mono-tech text-xs text-[var(--ink-pewter)]">
-                  Technologies used
-                </h2>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {activeProject.technologies.map((tech) => (
-                    <li
-                      key={tech}
-                      className="rounded-md border border-[var(--hairline)] bg-[var(--bg-obsidian)] px-2.5 py-1 font-mono-tech text-xs text-[var(--ink-ivory)]"
-                    >
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 border-t border-[var(--hairline)] pt-5">
-                {activeProject.githubUrl && (
-                  <a
-                    href={activeProject.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--ink-ivory)] px-4 py-2 text-sm font-medium text-[var(--bg-obsidian)] hover:bg-[var(--accent-bronze)]"
-                  >
-                    <Github className="h-4 w-4" aria-hidden="true" />
-                    <span>View GitHub repository</span>
-                  </a>
-                )}
-
-                {activeProject.liveUrl && (
-                  <a
-                    href={activeProject.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[var(--hairline-strong)] px-4 py-2 text-sm font-medium text-[var(--ink-ivory)] hover:border-[var(--accent-bronze)] hover:text-[var(--accent-bronze)]"
-                  >
-                    <span>Open live demo</span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-      </dialog>
     </section>
   );
 }

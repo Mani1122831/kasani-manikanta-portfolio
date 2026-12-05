@@ -11,18 +11,27 @@ import { ChapterJourney } from "./chapters/ChapterJourney";
 import { ChapterCredentials } from "./chapters/ChapterCredentials";
 import { ChapterConnect } from "./chapters/ChapterConnect";
 import { QuickViewDossier } from "./QuickViewDossier";
+import { consumePortfolioScrollPosition } from "@/lib/motion";
 
 export function PortfolioExperience() {
   const [mode, setMode] = useState<ViewMode>("explore");
   const [introSkipped, setIntroSkipped] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  // Sync URL query param (?mode=quick) on initial mount
+  // Sync URL query param (?mode=quick) and restore scroll position when returning from a case study
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("mode") === "quick") {
       setMode("quick");
+    } else {
+      const savedY = consumePortfolioScrollPosition();
+      if (savedY !== null && savedY > 0) {
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: savedY, behavior: "auto" });
+        });
+      }
     }
+
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setIntroSkipped(true);
     }
@@ -40,7 +49,7 @@ export function PortfolioExperience() {
     window.scrollTo({ top: 0, behavior: "auto" });
   };
 
-  // GSAP + Lenis orchestration for Explore Mode (respects reduced motion)
+  // Deferred desktop-only Lenis + GSAP ScrollTrigger orchestration (respects reduced motion)
   useEffect(() => {
     if (mode !== "explore") return;
 
@@ -56,18 +65,36 @@ export function PortfolioExperience() {
     let rafId = 0;
     let idleId: number | null = null;
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    let ctx: { revert: () => void } | null = null;
     let disposed = false;
+
+    const onPauseToggle = (ev: Event) => {
+      const paused = (ev as CustomEvent<boolean>).detail;
+      if (!lenisInstance) return;
+      if (paused) lenisInstance.stop();
+      else lenisInstance.start();
+    };
+    window.addEventListener("kasani:lenis-pause", onPauseToggle);
 
     async function setupMotion() {
       if (disposed) return;
-      const [{ default: Lenis }] = await Promise.all([import("lenis")]);
+      const [{ default: gsap }, { ScrollTrigger }, { default: Lenis }] =
+        await Promise.all([
+          import("gsap"),
+          import("gsap/ScrollTrigger"),
+          import("lenis"),
+        ]);
       if (disposed) return;
 
+      gsap.registerPlugin(ScrollTrigger);
+
       lenisInstance = new Lenis({
-        duration: 1.05,
+        duration: 1.0,
         easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
       });
+
+      lenisInstance.on("scroll", ScrollTrigger.update);
 
       const raf = (time: number) => {
         if (disposed) return;
@@ -75,6 +102,22 @@ export function PortfolioExperience() {
         rafId = requestAnimationFrame(raf);
       };
       rafId = requestAnimationFrame(raf);
+
+      ctx = gsap.context(() => {
+        gsap.utils.toArray<HTMLElement>(".chapter-heading").forEach((el) => {
+          gsap.from(el, {
+            y: 16,
+            duration: 0.55,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 88%",
+              once: true,
+            },
+          });
+        });
+      }, rootRef);
     }
 
     if (typeof window.requestIdleCallback === "function") {
@@ -87,11 +130,13 @@ export function PortfolioExperience() {
 
     return () => {
       disposed = true;
+      window.removeEventListener("kasani:lenis-pause", onPauseToggle);
       if (idleId !== null && typeof window.cancelIdleCallback === "function") {
         window.cancelIdleCallback(idleId);
       }
       if (timeoutId !== null) clearTimeout(timeoutId);
       cancelAnimationFrame(rafId);
+      ctx?.revert();
       lenisInstance?.destroy();
     };
   }, [mode, introSkipped]);
@@ -116,6 +161,7 @@ export function PortfolioExperience() {
             <ChapterHero
               introSkipped={introSkipped}
               onSkipIntro={() => setIntroSkipped(true)}
+              onReplayIntro={() => setIntroSkipped(false)}
               onOpenQuickView={() => handleModeChange("quick")}
             />
             <ChapterStory />

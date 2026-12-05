@@ -1,3 +1,10 @@
+export interface ProcessStep {
+  step: string;
+  title: string;
+  detail: string;
+  artifact: string;
+}
+
 export interface ProjectCaseStudy {
   id: string;
   index: string;
@@ -12,6 +19,7 @@ export interface ProjectCaseStudy {
     | "support"
     | "coding"
     | "agentic-rag";
+  overview: string;
   problem: string;
   description: string;
   contribution: string;
@@ -19,6 +27,8 @@ export interface ProjectCaseStudy {
   solution: string;
   technologies: string[];
   highlights: string[];
+  processSteps: ProcessStep[];
+  verifiedOutcomes: string[];
   githubUrl?: string;
   liveUrl?: string;
   repoNote?: string;
@@ -208,6 +218,8 @@ export const projectsData: ProjectCaseStudy[] = [
     status: "Live Deployment · SIH 2026 Concept (SIH26033)",
     sihRef: "SIH 2026 — SIH26033",
     archetype: "agritrade",
+    overview:
+      "Built in alignment with Smart India Hackathon 2026 Problem Statement SIH26033, AgriTrade Hub AI models a direct agricultural commerce corridor between farmers, FPOs, mandi sellers, households, and institutional bulk buyers.",
     problem:
       "Farmers and FPOs often struggle to reach institutional buyers directly, compare transparent demand requirements, and coordinate cold-chain or regional produce logistics.",
     description:
@@ -236,6 +248,41 @@ export const projectsData: ProjectCaseStudy[] = [
       "Email OTP authentication & role-scoped partner controls",
       "Logistics route visualization & Google Sheets sync audit",
     ],
+    processSteps: [
+      {
+        step: "01",
+        title: "Trade Workflow & SIH26033 Alignment",
+        detail:
+          "Mapped multi-role requirements across farmers, FPOs, household consumers, and bulk buyers into unified listing and buyer-requirement schemas.",
+        artifact: "Product.js · BuyerRequirement.js · Order.js",
+      },
+      {
+        step: "02",
+        title: "Authentication, OTP & Data Continuity",
+        detail:
+          "Implemented JWT authorization with Nodemailer email OTP flows alongside `resilientStore` fallback handling so catalogue browsing works even without external DB connectivity.",
+        artifact: "authController.js · PasswordOtp.js · resilientStore.js",
+      },
+      {
+        step: "03",
+        title: "Gemini Discovery & Logistics Mapping",
+        detail:
+          "Connected Google GenAI natural-language discovery and Leaflet route visualization while explicitly labeling AI forecasts and route calculations as estimates.",
+        artifact: "agriIntelligenceService.js · logisticsController.js",
+      },
+      {
+        step: "04",
+        title: "Partner Reporting & Deployment",
+        detail:
+          "Added idempotent Google Sheets synchronization with audit logs (`SyncAudit`, `PartnerShareAudit`) and deployed the web client publicly on Vercel.",
+        artifact: "googleSheetsController.js · agritadehub.vercel.app",
+      },
+    ],
+    verifiedOutcomes: [
+      "Deployed live frontend accessible at agritadehub.vercel.app with full source published on GitHub.",
+      "Implemented separate client (React/TypeScript/Vite) and server (Express/Mongoose) workspaces with audit utilities.",
+      "Maintained strict honesty boundaries: AI price projections and logistics estimates are explicitly flagged as estimates.",
+    ],
     githubUrl: "https://github.com/Mani1122831/Agritadehub",
     liveUrl: "https://agritadehub.vercel.app/",
     accentHex: "#9BB88A",
@@ -248,6 +295,8 @@ export const projectsData: ProjectCaseStudy[] = [
     category: "Full-Stack Commerce & Multimodal UI",
     status: "Live Deployment",
     archetype: "foodova",
+    overview:
+      "FOODOVA is an end-to-end food ordering and discovery application uniting MongoDB persistence, OTP account recovery, automated email receipts, and optional Gemini-assisted multimodal browsing.",
     problem:
       "Standard food-ordering interfaces rely heavily on repetitive search bars and rigid mouse/touch navigation without intelligent dietary guidance or alternative input accessibility.",
     description:
@@ -275,6 +324,41 @@ export const projectsData: ProjectCaseStudy[] = [
       "Gemini culinary assistant & AI product imagery service",
       "Optional hands-free gesture & voice-assisted ordering modes",
     ],
+    processSteps: [
+      {
+        step: "01",
+        title: "Catalog, Cart & Order Modeling",
+        detail:
+          "Structured Mongoose schemas for Users, Categories, Products, Carts, Orders, and OTP tokens with automated database seeding.",
+        artifact: "backend/src/models/* · utils/seed.js",
+      },
+      {
+        step: "02",
+        title: "Security, OTP Recovery & Email Receipts",
+        detail:
+          "Added bcrypt password hashing, JWT middleware, forgot-password OTP recovery, and HTML order confirmation dispatches via Nodemailer.",
+        artifact: "auth.controller.js · email/emailService.js",
+      },
+      {
+        step: "03",
+        title: "Gemini Assistant & Imagery Services",
+        detail:
+          "Integrated Gemini culinary guidance grounded on catalog items along with an AI product image service and heuristic fallback.",
+        artifact: "controllers/ai.controller.js · geminiImageService.js",
+      },
+      {
+        step: "04",
+        title: "Multimodal Accessibility & Vercel Deployment",
+        detail:
+          "Added optional speech recognition (with confirmation safety check) and webcam gesture navigation, plus Supertest API coverage.",
+        artifact: "frontend/src/gestures · foodova-mcp.vercel.app",
+      },
+    ],
+    verifiedOutcomes: [
+      "Deployed publicly at foodova-mcp.vercel.app with complete frontend, Express backend, and Docker configuration on GitHub.",
+      "Implemented fallback authentication and order stores so core browsing stays resilient if MongoDB is unavailable.",
+      "Distinct project codebase and identity separate from the watch-store repository.",
+    ],
     githubUrl: "https://github.com/Mani1122831/FOODOVA-MCP",
     liveUrl: "https://foodova-mcp.vercel.app/",
     accentHex: "#D99364",
@@ -287,6 +371,8 @@ export const projectsData: ProjectCaseStudy[] = [
     category: "Applied NLP & Career Intelligence",
     status: "Live Streamlit App",
     archetype: "resume",
+    overview:
+      "A focused Python + Streamlit utility engineered to compare candidate resumes against target job descriptions while enforcing strict evidence-only grounding and prompt-injection defenses.",
     problem:
       "Job seekers often receive vague feedback or opaque match numbers without seeing which specific skills in their resume match or miss a target job description.",
     description:
@@ -311,6 +397,40 @@ export const projectsData: ProjectCaseStudy[] = [
       "Actionable improvement guidance & tailored interview prep prompts",
       "Downloadable structured evaluation summary",
     ],
+    processSteps: [
+      {
+        step: "01",
+        title: "Safe PDF Ingestion & Input Bounds",
+        detail:
+          "Implemented `pypdf` extraction capped at 10 MB and 25,000 resume characters (12,000 JD characters) with minimum length validation.",
+        artifact: "app.py · MAX_PDF_BYTES / MAX_RESUME_CHARS",
+      },
+      {
+        step: "02",
+        title: "Prompt-Injection & Evidence Rules",
+        detail:
+          "Treated uploaded resume and JD text as untrusted data inside system instructions, forbidding fabricated skills or simulated ATS claims.",
+        artifact: "SYSTEM_INSTRUCTION · OUTPUT_FORMAT",
+      },
+      {
+        step: "03",
+        title: "Structured JSON Schema Parsing",
+        detail:
+          "Requested deterministic JSON responses covering match score, rationale, matching/missing skills, strengths, weaknesses, and interview prompts.",
+        artifact: "google-genai · structured JSON parser",
+      },
+      {
+        step: "04",
+        title: "Downloadable Report & Cloud Hosting",
+        detail:
+          "Added one-click evaluation report export and published the application live on Streamlit Community Cloud.",
+        artifact: "ai-resume-analyzer-manikanta.streamlit.app",
+      },
+    ],
+    verifiedOutcomes: [
+      "Published live demo at ai-resume-analyzer-manikanta.streamlit.app alongside clean Python source on GitHub.",
+      "Eliminated hallucinated credential suggestions through explicit evidence-only system prompting.",
+    ],
     githubUrl: "https://github.com/Mani1122831/ai-resume-analyzer",
     liveUrl: "https://ai-resume-analyzer-manikanta.streamlit.app/",
     accentHex: "#C8A97E",
@@ -323,6 +443,8 @@ export const projectsData: ProjectCaseStudy[] = [
     category: "Retrieval-Augmented Generation",
     status: "Verified Source Repository",
     archetype: "support",
+    overview:
+      "Smartify AI is a lightweight, transparent PDF-grounded customer support assistant built in Python and Streamlit, demonstrating semantic retrieval without opaque vector-database black boxes.",
     problem:
       "Generic support chatbots hallucinate policy answers because they respond from ungrounded model memory rather than the organization's uploaded documentation.",
     description:
@@ -347,6 +469,40 @@ export const projectsData: ProjectCaseStudy[] = [
       "Context-grounded support responses via Google Gemini",
       "Interactive chat history and quick-question triggers",
     ],
+    processSteps: [
+      {
+        step: "01",
+        title: "Multi-PDF Page Extraction",
+        detail:
+          "Normalized whitespace and preserved exact filename and page-number metadata across uploaded PDF documents via `pypdf`.",
+        artifact: "extract_pdf_text() in app.py",
+      },
+      {
+        step: "02",
+        title: "180-Word Chunking Pipeline",
+        detail:
+          "Split extracted document text into compact ~180-word chunks retaining source provenance for every segment.",
+        artifact: "make_chunks(words_per_chunk=180)",
+      },
+      {
+        step: "03",
+        title: "Gemini Embeddings & NumPy Cosine Match",
+        detail:
+          "Computed vector embeddings via `google-genai` and ranked top matching chunks directly with NumPy cosine similarity.",
+        artifact: "document_embeddings · NumPy similarity",
+      },
+      {
+        step: "04",
+        title: "Source-Cited Support Responses",
+        detail:
+          "Grounded Gemini generation strictly on top retrieved chunks and surfaced quick-question buttons inside Streamlit session state.",
+        artifact: "Smartify AI Streamlit workspace",
+      },
+    ],
+    verifiedOutcomes: [
+      "Verified directly from Mani1122831/ai-customer-support-chatbot (`app.py` and `requirements.txt`).",
+      "Implemented self-contained RAG using `google-genai`, `pypdf`, and `numpy` without external vector DB setup overhead.",
+    ],
     githubUrl: "https://github.com/Mani1122831/ai-customer-support-chatbot",
     repoNote:
       "Verified against repository source: implements custom NumPy cosine-similarity retrieval over Gemini embeddings with pypdf.",
@@ -360,6 +516,8 @@ export const projectsData: ProjectCaseStudy[] = [
     category: "Generative AI Developer Tooling",
     status: "Verified Source Repository",
     archetype: "coding",
+    overview:
+      "A structured Python and Streamlit engineering workspace designed around modular service layers, persistent MongoDB history, user authentication, and automated secret redaction.",
     problem:
       "Developers switching between disconnected prompts for debugging, refactoring, testing, and security checks lose session history and risk leaking sensitive credentials.",
     description:
@@ -384,6 +542,40 @@ export const projectsData: ProjectCaseStudy[] = [
       "Automated secret/credential redaction before MongoDB persistence",
       "File upload analysis and activity audit trail",
     ],
+    processSteps: [
+      {
+        step: "01",
+        title: "Modular Service Architecture",
+        detail:
+          "Separated domain schemas (`models/schemas.py`) from LLM orchestration, file handling, MongoDB persistence, and auth services.",
+        artifact: "services/code_service.py · models/schemas.py",
+      },
+      {
+        step: "02",
+        title: "Authentication & Reset Security",
+        detail:
+          "Built user registration, bcrypt login verification, and single-use SHA-256 password reset token workflows with SMTP email delivery.",
+        artifact: "services/auth_service.py · email_service.py",
+      },
+      {
+        step: "03",
+        title: "Seven Developer Workflows",
+        detail:
+          "Implemented structured Gemini prompt templates for code generation, debugging, explanation, refactoring, language conversion, test synthesis, and security auditing.",
+        artifact: "prompts/ · services/llm_service.py",
+      },
+      {
+        step: "04",
+        title: "Secret Redaction & Audit Persistence",
+        detail:
+          "Added automatic credential/secret redaction prior to saving user-isolated interaction history and activity logs to MongoDB.",
+        artifact: "services/history_service.py · security_service.py",
+      },
+    ],
+    verifiedOutcomes: [
+      "Verified locally and on GitHub (`Mani1122831/AI-Coding-Assistant`) with complete service separation and pytest configuration.",
+      "Protected persisted developer snippets through pre-storage secret redaction.",
+    ],
     githubUrl: "https://github.com/Mani1122831/AI-Coding-Assistant",
     accentHex: "#A49DC4",
   },
@@ -395,6 +587,8 @@ export const projectsData: ProjectCaseStudy[] = [
     category: "Agentic AI Architecture",
     status: "Local Architecture Repository · In Active Verification",
     archetype: "agentic-rag",
+    overview:
+      "An architecture-first Agentic RAG platform combining a FastAPI multi-agent backend, PostgreSQL `pgvector` + BM25 hybrid retrieval, Redis caching, safety guardrails, and an automated evaluation harness.",
     problem:
       "Enterprise knowledge assistants must combine semantic and keyword retrieval while enforcing role permissions, prompt-injection defense, PII redaction, and reproducible quality evaluation.",
     description:
@@ -421,11 +615,55 @@ export const projectsData: ProjectCaseStudy[] = [
       "Prompt-injection defense, PII guardrails & RBAC document permissions",
       "Dedicated RAG, safety, and regression evaluation suite",
     ],
+    processSteps: [
+      {
+        step: "01",
+        title: "Multi-Agent Routing & Planning",
+        detail:
+          "Built explicit state, policy, router, planner, executor, and orchestrator modules inside FastAPI for inspectable multi-step execution.",
+        artifact: "app/agents/router.py · planner.py · orchestrator.py",
+      },
+      {
+        step: "02",
+        title: "Hybrid Vector + BM25 Retrieval",
+        detail:
+          "Combined PostgreSQL `pgvector` semantic search with `rank-bm25` lexical matching and Redis caching for grounded synthesis.",
+        artifact: "app/database/repositories.py · pgvector + Redis",
+      },
+      {
+        step: "03",
+        title: "RBAC, PII & Prompt-Injection Guardrails",
+        detail:
+          "Scoped document visibility by role (Admin, Manager, Employee) and wired safety checks and audit logging into API middleware.",
+        artifact: "app/agents/policies.py · api/middleware.py",
+      },
+      {
+        step: "04",
+        title: "Evaluation & Regression Harness",
+        detail:
+          "Created dedicated evaluators for RAG grounding, agent tool routing, safety compliance, and regression tracking alongside a Next.js frontend.",
+        artifact: "app/evaluation/* · frontend/",
+      },
+    ],
+    verifiedOutcomes: [
+      "Verified modular FastAPI backend, `pgvector` + Redis stack, evaluation suite, and Next.js 14 frontend in local workspace (`D:\\enterprise-agentic-rag`).",
+      "Accurately marked as in active local verification prior to public GitHub publication.",
+    ],
     repoNote:
       "Currently maintained as a local repository (`enterprise-agentic-rag`) undergoing integration verification prior to public GitHub release.",
     accentHex: "#B8A68E",
   },
 ];
+
+export function getProjectBySlug(slug: string): ProjectCaseStudy | undefined {
+  return projectsData.find((p) => p.id === slug);
+}
+
+export function getNextProject(slug: string): ProjectCaseStudy {
+  const idx = projectsData.findIndex((p) => p.id === slug);
+  if (idx === -1) return projectsData[0];
+  return projectsData[(idx + 1) % projectsData.length];
+}
 
 export const timelineData: TimelineEntry[] = [
   {

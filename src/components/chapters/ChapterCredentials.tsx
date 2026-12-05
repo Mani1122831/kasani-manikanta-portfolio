@@ -14,13 +14,13 @@ export function ChapterCredentials() {
 
     if (selected) {
       if (!dialog.open) dialog.showModal();
-      document.body.style.overflow = "hidden";
+      window.dispatchEvent(new CustomEvent("kasani:lenis-pause", { detail: true }));
     } else {
       if (dialog.open) dialog.close();
-      document.body.style.overflow = "";
+      window.dispatchEvent(new CustomEvent("kasani:lenis-pause", { detail: false }));
     }
     return () => {
-      document.body.style.overflow = "";
+      window.dispatchEvent(new CustomEvent("kasani:lenis-pause", { detail: false }));
     };
   }, [selected]);
 
@@ -105,19 +105,20 @@ export function ChapterCredentials() {
         </div>
       </div>
 
-      {/* Native Dialog Preview for Credential Placeholder */}
+      {/* Native Dialog Preview for Credential Placeholder (Lenis-safe scrolling) */}
       <dialog
         ref={dialogRef}
+        data-lenis-prevent
         onCancel={() => setSelected(null)}
         onClick={(e) => {
           if (e.target === dialogRef.current) setSelected(null);
         }}
         aria-labelledby="cred-dialog-title"
-        className="m-auto w-[min(92vw,560px)] rounded-2xl border border-[var(--hairline-strong)] bg-[var(--bg-charcoal)] p-6 text-[var(--ink-ivory)] shadow-2xl"
+        className="m-auto max-h-[88svh] w-[min(92vw,560px)] overflow-y-auto overscroll-contain rounded-2xl border border-[var(--hairline-strong)] bg-[var(--bg-charcoal)] p-6 text-[var(--ink-ivory)] shadow-2xl"
       >
         {selected && (
           <div>
-            <div className="flex items-start justify-between gap-4 border-b border-[var(--hairline)] pb-4">
+            <div className="sticky top-0 flex items-start justify-between gap-4 border-b border-[var(--hairline)] bg-[var(--bg-charcoal)] pb-4">
               <div>
                 <p className="font-mono-tech text-xs text-[var(--accent-bronze)]">
                   {selected.category}

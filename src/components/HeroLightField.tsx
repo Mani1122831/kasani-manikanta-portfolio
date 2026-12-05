@@ -30,8 +30,14 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
     let disposed = false;
     let renderer: import("three").WebGLRenderer | null = null;
-    let geometry: import("three").PlaneGeometry | null = null;
-    let material: import("three").ShaderMaterial | null = null;
+    let bgGeo: import("three").PlaneGeometry | null = null;
+    let bgMat: import("three").ShaderMaterial | null = null;
+    let outerEdges: import("three").EdgesGeometry | null = null;
+    let innerEdges: import("three").EdgesGeometry | null = null;
+    let ringGeo: import("three").TorusGeometry | null = null;
+    let wireMat: import("three").LineBasicMaterial | null = null;
+    let innerMat: import("three").LineBasicMaterial | null = null;
+    let ringMat: import("three").MeshBasicMaterial | null = null;
     let observer: IntersectionObserver | null = null;
     let isVisible = true;
     let cleanupListeners: (() => void) | undefined;
@@ -42,8 +48,14 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
       cancelAnimationFrame(rafId);
       observer?.disconnect();
       cleanupListeners?.();
-      geometry?.dispose();
-      material?.dispose();
+      bgGeo?.dispose();
+      bgMat?.dispose();
+      outerEdges?.dispose();
+      innerEdges?.dispose();
+      ringGeo?.dispose();
+      wireMat?.dispose();
+      innerMat?.dispose();
+      ringMat?.dispose();
       if (renderer) {
         renderer.dispose();
         renderer.domElement.remove();
@@ -64,7 +76,6 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
           return;
         }
 
-        // Skip CPU software rasterizers (e.g. headless SwiftShader / llvmpipe)
         const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
         if (debugInfo) {
           const rendererName = String(
@@ -83,15 +94,27 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
         const THREE = await import("three");
         if (disposed || !container) return;
 
-        const scene = new THREE.Scene();
-        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        // 1. Background Shader Scene
+        const bgScene = new THREE.Scene();
+        const bgCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+        // 2. Foreground Architectural 3D Prism Scene
+        const fgScene = new THREE.Scene();
+        const fgCamera = new THREE.PerspectiveCamera(
+          38,
+          container.clientWidth / Math.max(container.clientHeight, 1),
+          0.1,
+          50
+        );
+        fgCamera.position.set(0, 0, 6.2);
 
         renderer = new THREE.WebGLRenderer({
-          antialias: false,
+          antialias: true,
           alpha: true,
           powerPreference: "high-performance",
         });
-        renderer.setPixelRatio(1);
+        renderer.autoClear = false;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         renderer.setSize(container.clientWidth, container.clientHeight);
         renderer.domElement.style.width = "100%";
         renderer.domElement.style.height = "100%";
@@ -107,6 +130,7 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
             ),
           },
           uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+          uScroll: { value: 0 },
         };
 
         const vertexShader = `
@@ -123,6 +147,7 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
           uniform float uTime;
           uniform vec2 uResolution;
           uniform vec2 uMouse;
+          uniform float uScroll;
 
           float hash(vec2 p) {
             return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -157,10 +182,10 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
             vec2 m = vec2((uMouse.x - 0.5) * aspect, (1.0 - uMouse.y) - 0.5);
 
             float t = uTime * 0.14;
-            float field = fbm(p * 2.1 + vec2(t, -t * 0.6));
+            float field = fbm(p * 2.1 + vec2(t, -t * 0.6 + uScroll * 0.4));
             float ripple = fbm(p * 3.0 - m * 0.4 + field * 0.6);
 
-            vec2 focus = vec2(0.28 * aspect, 0.06) + m * 0.18;
+            vec2 focus = vec2(0.28 * aspect, 0.06 - uScroll * 0.15) + m * 0.18;
             float dist = length(p - focus);
             float light = smoothstep(1.05, 0.08, dist + ripple * 0.22);
 
@@ -172,31 +197,68 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
             vec3 ivory = vec3(0.949, 0.937, 0.914);
 
             vec3 col = mix(obsidian, slate, field * 0.65);
-            col += bronze * light * 0.20;
-            col += ivory * ring * 0.05 * light;
+            col += bronze * light * 0.22;
+            col += ivory * ring * 0.055 * light;
 
-            float grain = (hash(st * uResolution + fract(uTime) * 100.0) - 0.5) * 0.028;
+            float grain = (hash(st * uResolution + fract(uTime) * 100.0) - 0.5) * 0.025;
             col += grain;
 
             gl_FragColor = vec4(col, 1.0);
           }
         `;
 
-        geometry = new THREE.PlaneGeometry(2, 2);
-        material = new THREE.ShaderMaterial({
+        bgGeo = new THREE.PlaneGeometry(2, 2);
+        bgMat = new THREE.ShaderMaterial({
           vertexShader,
           fragmentShader,
           uniforms,
           depthWrite: false,
           depthTest: false,
         });
+        bgScene.add(new THREE.Mesh(bgGeo, bgMat));
 
-        const mesh = new THREE.Mesh(geometry, material);
-        scene.add(mesh);
+        // 3D Architectural Sculpture positioned gracefully in the right-upper field
+        const sculpture = new THREE.Group();
+        sculpture.position.set(1.35, 0.18, 0);
 
-        // Measure first frame duration; fall back cleanly if main thread blocks > 28ms
+        const baseOcta = new THREE.OctahedronGeometry(1.15, 0);
+        outerEdges = new THREE.EdgesGeometry(baseOcta);
+        baseOcta.dispose();
+        wireMat = new THREE.LineBasicMaterial({
+          color: 0xc8a97e,
+          transparent: true,
+          opacity: 0.26,
+        });
+        const outerFrame = new THREE.LineSegments(outerEdges, wireMat);
+
+        const innerIco = new THREE.IcosahedronGeometry(0.62, 0);
+        innerEdges = new THREE.EdgesGeometry(innerIco);
+        innerIco.dispose();
+        innerMat = new THREE.LineBasicMaterial({
+          color: 0xf2efe9,
+          transparent: true,
+          opacity: 0.16,
+        });
+        const innerFrame = new THREE.LineSegments(innerEdges, innerMat);
+
+        ringGeo = new THREE.TorusGeometry(1.52, 0.008, 8, 72);
+        ringMat = new THREE.MeshBasicMaterial({
+          color: 0xc8a97e,
+          transparent: true,
+          opacity: 0.18,
+        });
+        const orbitRing = new THREE.Mesh(ringGeo, ringMat);
+        orbitRing.rotation.x = Math.PI * 0.36;
+
+        sculpture.add(outerFrame, innerFrame, orbitRing);
+        fgScene.add(sculpture);
+
+        // Measure first frame; auto-fallback if slow software rasterization
         const t0 = performance.now();
-        renderer.render(scene, camera);
+        renderer.clear();
+        renderer.render(bgScene, bgCamera);
+        renderer.clearDepth();
+        renderer.render(fgScene, fgCamera);
         if (performance.now() - t0 > 28) {
           teardownWebGL();
           return;
@@ -212,11 +274,13 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
         };
 
         const handleResize = () => {
-          if (!container || !renderer || !material) return;
+          if (!container || !renderer || !bgMat) return;
           const w = container.clientWidth;
           const h = container.clientHeight;
           renderer.setSize(w, h);
-          material.uniforms.uResolution.value.set(w, h);
+          bgMat.uniforms.uResolution.value.set(w, h);
+          fgCamera.aspect = w / Math.max(h, 1);
+          fgCamera.updateProjectionMatrix();
         };
 
         window.addEventListener("pointermove", handlePointerMove, {
@@ -242,16 +306,33 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
           if (disposed) return;
           rafId = requestAnimationFrame(renderLoop);
           if (!isVisible || document.hidden) return;
-          if (now - lastFrame < 32) return; // cap at ~30fps to save battery & main thread
+          if (now - lastFrame < 24) return;
           lastFrame = now;
+
+          const elapsed = clock.getElapsedTime();
+          const scrollNorm = Math.min(1, window.scrollY / 900);
 
           pointer.x += (pointer.targetX - pointer.x) * 0.06;
           pointer.y += (pointer.targetY - pointer.y) * 0.06;
-          if (material) {
-            material.uniforms.uTime.value = clock.getElapsedTime();
-            material.uniforms.uMouse.value.set(pointer.x, pointer.y);
+
+          if (bgMat) {
+            bgMat.uniforms.uTime.value = elapsed;
+            bgMat.uniforms.uMouse.value.set(pointer.x, pointer.y);
+            bgMat.uniforms.uScroll.value = scrollNorm;
           }
-          renderer?.render(scene, camera);
+
+          sculpture.rotation.y = elapsed * 0.14 + (pointer.x - 0.5) * 0.45;
+          sculpture.rotation.x =
+            Math.sin(elapsed * 0.25) * 0.15 +
+            (pointer.y - 0.5) * 0.3 +
+            scrollNorm * 0.5;
+          innerFrame.rotation.y = -elapsed * 0.22;
+          orbitRing.rotation.z = elapsed * 0.09;
+
+          renderer?.clear();
+          renderer?.render(bgScene, bgCamera);
+          renderer?.clearDepth();
+          renderer?.render(fgScene, fgCamera);
         };
         rafId = requestAnimationFrame(renderLoop);
       } catch {
@@ -259,7 +340,6 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
       }
     }
 
-    // Defer WebGL initialization until browser is idle after initial paint
     const scheduleInit = () => {
       if (typeof window.requestIdleCallback === "function") {
         idleId = window.requestIdleCallback(() => void init(), {

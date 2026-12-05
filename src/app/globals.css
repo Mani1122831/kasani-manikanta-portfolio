@@ -89,6 +89,38 @@
 
 /* Native Scroll-Driven Reveal Enhancement (modern-web-guidance compliant) */
 @media (prefers-reduced-motion: no-preference) {
+  @keyframes monogram-trace {
+    from {
+      stroke-dashoffset: 160;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes line-rise {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  .monogram-stroke {
+    stroke-dasharray: 160;
+    stroke-dashoffset: 0;
+    animation: monogram-trace 0.85s var(--ease-editorial) both;
+  }
+
+  .hero-line-animate {
+    animation: line-rise 0.56s var(--ease-editorial) both;
+  }
+
+  .hero-line-animate-delay {
+    animation: line-rise 0.62s var(--ease-editorial) 0.08s both;
+  }
+
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes frame-settle {
       entry 0% {

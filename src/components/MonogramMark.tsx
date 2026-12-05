@@ -3,9 +3,16 @@ import React from "react";
 interface MonogramMarkProps {
   className?: string;
   size?: number;
+  animated?: boolean;
 }
 
-export function MonogramMark({ className = "", size = 36 }: MonogramMarkProps) {
+export function MonogramMark({
+  className = "",
+  size = 36,
+  animated = false,
+}: MonogramMarkProps) {
+  const strokeClass = animated ? "monogram-stroke" : "";
+
   return (
     <svg
       width={size}
@@ -35,6 +42,7 @@ export function MonogramMark({ className = "", size = 36 }: MonogramMarkProps) {
       />
       {/* Architectural M + K geometric ligature */}
       <path
+        className={strokeClass}
         d="M15 44V20L24 34L33 20V44"
         stroke="currentColor"
         strokeWidth="2.4"
@@ -42,6 +50,7 @@ export function MonogramMark({ className = "", size = 36 }: MonogramMarkProps) {
         strokeLinejoin="round"
       />
       <path
+        className={strokeClass}
         d="M39 20V44M49 20L39 32L50 44"
         stroke="#C8A97E"
         strokeWidth="2.4"
