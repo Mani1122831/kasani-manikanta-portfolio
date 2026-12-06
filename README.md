@@ -41,3 +41,29 @@ npm run start
 - [Skills Utilization Report](docs/skills-report.md)
 - [QA & Lighthouse Report](docs/testing-and-qa-report.md)
 - [Deployment & Editing Guide](docs/deployment-and-editing.md)
+
+- # Kasani Manikanta — Personal Portfolio
+
+### AI Engineer | Software Developer | Frontend Developer
+
+Welcome to my personal portfolio! This website showcases my technical skills, projects, achievements, and experience in software development and AI/ML.
+
+## 🌐 Live Portfolio
+
+**[Visit My Portfolio](https://kasani-manikanta-portfolio.kasanimanikanta2005.workers.dev/)**
+
+## 👨‍💻 About Me
+
+I am a Computer Science Engineering student passionate about Artificial Intelligence, Machine Learning, Cloud Computing, and Full-Stack Development.
+
+## 🛠️ Technologies
+
+- HTML5, CSS3, JavaScript
+- Python, C, C++
+- AI/ML and Generative AI
+- Google Cloud
+- Git and GitHub
+
+## 📂 Repository
+
+This repository contains the source code for my personal portfolio website.
