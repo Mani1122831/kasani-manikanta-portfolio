@@ -61,19 +61,31 @@ export function ChapterHero({
               className="text-[var(--ink-ivory)]"
             />
             <div className="border-l border-[var(--hairline-strong)] pl-3">
-              <p className="text-sm font-medium tracking-wide text-[var(--ink-ivory)]">
-                {personalIdentity.fullName.toUpperCase()}
+              <p className="overflow-hidden text-sm font-medium tracking-wide text-[var(--ink-ivory)]">
+                {personalIdentity.fullName
+                  .toUpperCase()
+                  .split("")
+                  .map((ch, idx) => (
+                    <span
+                      key={idx}
+                      className={introSkipped ? "inline-block" : "hero-char-animate inline-block"}
+                      style={{
+                        animationDelay: introSkipped ? "0ms" : `${idx * 18}ms`,
+                      }}
+                    >
+                      {ch === " " ? "\u00A0" : ch}
+                    </span>
+                  ))}
               </p>
               <p className="font-mono-tech text-xs text-[var(--ink-pewter)]">
-                {personalIdentity.status} · Graduation{" "}
-                {personalIdentity.graduationYear}
+                {personalIdentity.roleLine}
               </p>
             </div>
           </div>
 
           <h1
             id="hero-heading"
-            className="hero-reveal font-display text-[clamp(2.5rem,7vw,6.25rem)] font-semibold leading-[0.96] tracking-[-0.03em] text-[var(--ink-ivory)]"
+            className="hero-reveal font-display text-[clamp(2.1rem,7vw,6.25rem)] font-semibold leading-[0.96] tracking-[-0.03em] text-[var(--ink-ivory)]"
           >
             <span className="block overflow-hidden pb-1">
               <span
@@ -122,12 +134,19 @@ export function ChapterHero({
               </a>
             </MagneticWrap>
 
+            <a
+              href="#connect"
+              className="inline-flex min-h-[46px] items-center px-3 py-2 text-sm text-[var(--ink-pewter)] underline decoration-[var(--hairline-strong)] underline-offset-4 transition-colors hover:text-[var(--ink-ivory)]"
+            >
+              Contact me
+            </a>
+
             <button
               type="button"
               onClick={onOpenQuickView}
               className="inline-flex min-h-[46px] items-center px-3 py-2 text-sm text-[var(--ink-pewter)] underline decoration-[var(--hairline-strong)] underline-offset-4 transition-colors hover:text-[var(--ink-ivory)]"
             >
-              Recruiter Quick View
+              Quick View
             </button>
           </div>
         </div>

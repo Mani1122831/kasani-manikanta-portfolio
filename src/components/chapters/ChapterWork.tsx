@@ -1,15 +1,115 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Github } from "lucide-react";
-import { projectsData } from "@/data/portfolio";
+import { projectsData, type ProjectCaseStudy } from "@/data/portfolio";
 import { ProjectVisual } from "../ProjectVisuals";
 import {
   navigateWithViewTransition,
   savePortfolioScrollPosition,
 } from "@/lib/motion";
+
+function ProjectShowcaseFrame({
+  project,
+  onOpenCaseStudy,
+}: {
+  project: ProjectCaseStudy;
+  onOpenCaseStudy: (e: React.MouseEvent<HTMLAnchorElement>, slug: string) => void;
+}) {
+  const [tab, setTab] = useState<"visual" | "architecture">("visual");
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = frameRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.transform = `perspective(1100px) rotateX(${(-y * 4.5).toFixed(2)}deg) rotateY(${(x * 5.5).toFixed(2)}deg) translate3d(0, -2px, 0)`;
+  };
+
+  const handlePointerLeave = () => {
+    const el = frameRef.current;
+    if (!el) return;
+    el.style.transform =
+      "perspective(1100px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)";
+  };
+
+  return (
+    <div
+      ref={frameRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="group rounded-2xl border border-[var(--hairline)] bg-[var(--bg-charcoal)] p-4 transition-[transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[var(--hairline-strong)] sm:p-5"
+    >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] text-[var(--ink-ash)]">
+        <div
+          role="group"
+          aria-label={`${project.name} preview mode`}
+          className="inline-flex rounded-md border border-[var(--hairline)] bg-[var(--bg-obsidian)] p-0.5"
+        >
+          <button
+            type="button"
+            onClick={() => setTab("visual")}
+            className={`rounded px-2.5 py-1 transition-colors ${
+              tab === "visual"
+                ? "bg-[var(--ink-ivory)] text-[var(--bg-obsidian)]"
+                : "text-[var(--ink-pewter)] hover:text-[var(--ink-ivory)]"
+            }`}
+          >
+            Studio Visual
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("architecture")}
+            className={`rounded px-2.5 py-1 transition-colors ${
+              tab === "architecture"
+                ? "bg-[var(--ink-ivory)] text-[var(--bg-obsidian)]"
+                : "text-[var(--ink-pewter)] hover:text-[var(--ink-ivory)]"
+            }`}
+          >
+            Architecture
+          </button>
+        </div>
+
+        <Link
+          href={`/work/${project.id}`}
+          onClick={(e) => onOpenCaseStudy(e, project.id)}
+          className="text-[var(--ink-pewter)] transition-colors hover:text-[var(--accent-bronze)]"
+        >
+          Full presentation →
+        </Link>
+      </div>
+
+      {tab === "visual" ? (
+        <Link
+          href={`/work/${project.id}`}
+          onClick={(e) => onOpenCaseStudy(e, project.id)}
+          className="relative block aspect-[16/9] w-full overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--bg-obsidian)]"
+        >
+          <Image
+            src={project.imagePath}
+            alt={project.imageAlt}
+            fill
+            sizes="(max-width: 1024px) 100vw, 48vw"
+            className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+          />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#0B0B0D]/88 via-[#0B0B0D]/40 to-transparent px-4 pb-3 pt-8 font-mono-tech text-[11px] text-[var(--ink-ivory)]">
+            <span>{project.status}</span>
+            <span style={{ color: project.accentHex }}>Open case study ↗</span>
+          </div>
+        </Link>
+      ) : (
+        <ProjectVisual project={project} />
+      )}
+    </div>
+  );
+}
 
 export function ChapterWork() {
   const router = useRouter();
@@ -42,7 +142,7 @@ export function ChapterWork() {
         <div className="mb-14 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
           <h2
             id="work-heading"
-            className="font-display text-3xl font-medium leading-[1.12] tracking-[-0.02em] text-[var(--ink-ivory)] sm:text-4xl lg:col-span-7 lg:text-5xl"
+            className="chapter-heading font-display text-3xl font-medium leading-[1.12] tracking-[-0.02em] text-[var(--ink-ivory)] sm:text-4xl lg:col-span-7 lg:text-5xl"
           >
             Practical products built{" "}
             <span className="font-serif-editorial font-normal text-[var(--accent-bronze)]">
@@ -50,9 +150,9 @@ export function ChapterWork() {
             </span>
           </h2>
           <p className="max-w-[52ch] text-sm leading-relaxed text-[var(--ink-pewter)] sm:text-base lg:col-span-5">
-            Every case study below reflects actual repository code — open any
-            project for its full-screen scrollable breakdown, development
-            process, and architecture walkthrough.
+            Every case study below reflects actual repository code — switch
+            between studio visuals and interactive architecture inline, or open
+            the full scrollable case study.
           </p>
         </div>
 
@@ -167,25 +267,16 @@ export function ChapterWork() {
                   </div>
                 </div>
 
-                {/* Visual Archetype Column */}
+                {/* Interactive 3D Tilt Visual Showcase Column */}
                 <div
                   className={`lg:col-span-6 ${
                     reversed ? "lg:order-1" : "lg:order-2"
                   }`}
                 >
-                  <div className="group rounded-2xl border border-[var(--hairline)] bg-[var(--bg-charcoal)] p-4 transition-colors duration-300 hover:border-[var(--hairline-strong)] sm:p-5">
-                    <div className="mb-3 flex items-center justify-between font-mono-tech text-[11px] text-[var(--ink-ash)]">
-                      <span>{project.status}</span>
-                      <Link
-                        href={`/work/${project.id}`}
-                        onClick={(e) => handleOpenCaseStudy(e, project.id)}
-                        className="text-[var(--ink-pewter)] transition-colors hover:text-[var(--accent-bronze)]"
-                      >
-                        Full presentation →
-                      </Link>
-                    </div>
-                    <ProjectVisual project={project} />
-                  </div>
+                  <ProjectShowcaseFrame
+                    project={project}
+                    onOpenCaseStudy={handleOpenCaseStudy}
+                  />
                 </div>
               </article>
             );

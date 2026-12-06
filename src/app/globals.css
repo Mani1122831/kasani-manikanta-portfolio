@@ -121,6 +121,10 @@
     animation: line-rise 0.62s var(--ease-editorial) 0.08s both;
   }
 
+  .hero-char-animate {
+    animation: line-rise 0.45s var(--ease-editorial) both;
+  }
+
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes frame-settle {
       entry 0% {

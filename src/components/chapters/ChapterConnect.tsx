@@ -109,13 +109,13 @@ export function ChapterConnect() {
           <div className="divide-y divide-[var(--hairline)] rounded-xl border border-[var(--hairline)] bg-[var(--bg-charcoal)] lg:col-span-5">
             <a
               href={`mailto:${personalIdentity.email}`}
-              className="flex min-h-[58px] items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-[var(--bg-elevated)]"
+              className="flex min-h-[58px] items-center justify-between gap-3 px-4 py-4 transition-colors hover:bg-[var(--bg-elevated)] sm:px-5"
             >
-              <span className="inline-flex items-center gap-3 text-sm text-[var(--ink-pewter)]">
+              <span className="inline-flex shrink-0 items-center gap-2.5 text-sm text-[var(--ink-pewter)]">
                 <Mail className="h-4 w-4 text-[var(--accent-bronze)]" aria-hidden="true" />
                 Email
               </span>
-              <span className="font-mono-tech text-xs text-[var(--ink-ivory)] sm:text-sm">
+              <span className="min-w-0 break-all text-right font-mono-tech text-xs text-[var(--ink-ivory)] sm:break-normal sm:text-sm">
                 {personalIdentity.email}
               </span>
             </a>

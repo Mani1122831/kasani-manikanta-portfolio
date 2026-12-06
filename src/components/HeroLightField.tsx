@@ -32,12 +32,11 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
     let renderer: import("three").WebGLRenderer | null = null;
     let bgGeo: import("three").PlaneGeometry | null = null;
     let bgMat: import("three").ShaderMaterial | null = null;
-    let outerEdges: import("three").EdgesGeometry | null = null;
-    let innerEdges: import("three").EdgesGeometry | null = null;
-    let ringGeo: import("three").TorusGeometry | null = null;
-    let wireMat: import("three").LineBasicMaterial | null = null;
-    let innerMat: import("three").LineBasicMaterial | null = null;
-    let ringMat: import("three").MeshBasicMaterial | null = null;
+    let particleGeo: import("three").BufferGeometry | null = null;
+    let particleMat: import("three").PointsMaterial | null = null;
+    let fallbackWireGeo: import("three").EdgesGeometry | null = null;
+    let fallbackWireMat: import("three").LineBasicMaterial | null = null;
+    let gltfDisposables: Array<{ dispose: () => void }> = [];
     let observer: IntersectionObserver | null = null;
     let isVisible = true;
     let cleanupListeners: (() => void) | undefined;
@@ -50,12 +49,12 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
       cleanupListeners?.();
       bgGeo?.dispose();
       bgMat?.dispose();
-      outerEdges?.dispose();
-      innerEdges?.dispose();
-      ringGeo?.dispose();
-      wireMat?.dispose();
-      innerMat?.dispose();
-      ringMat?.dispose();
+      particleGeo?.dispose();
+      particleMat?.dispose();
+      fallbackWireGeo?.dispose();
+      fallbackWireMat?.dispose();
+      gltfDisposables.forEach((d) => d.dispose());
+      gltfDisposables = [];
       if (renderer) {
         renderer.dispose();
         renderer.domElement.remove();
@@ -91,14 +90,17 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
           }
         }
 
-        const THREE = await import("three");
+        const [THREE, { GLTFLoader }] = await Promise.all([
+          import("three"),
+          import("three/examples/jsm/loaders/GLTFLoader.js"),
+        ]);
         if (disposed || !container) return;
 
-        // 1. Background Shader Scene
+        // 1. Background Custom GLSL Atmospheric Field
         const bgScene = new THREE.Scene();
         const bgCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-        // 2. Foreground Architectural 3D Prism Scene
+        // 2. Foreground 3D Blender GLB Scene + Dynamic Lighting & Particles
         const fgScene = new THREE.Scene();
         const fgCamera = new THREE.PerspectiveCamera(
           38,
@@ -106,7 +108,7 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
           0.1,
           50
         );
-        fgCamera.position.set(0, 0, 6.2);
+        fgCamera.position.set(0, 0.08, 5.8);
 
         renderer = new THREE.WebGLRenderer({
           antialias: true,
@@ -116,6 +118,8 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
         renderer.autoClear = false;
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
         renderer.domElement.style.width = "100%";
         renderer.domElement.style.height = "100%";
         renderer.domElement.style.display = "block";
@@ -200,7 +204,7 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
             col += bronze * light * 0.22;
             col += ivory * ring * 0.055 * light;
 
-            float grain = (hash(st * uResolution + fract(uTime) * 100.0) - 0.5) * 0.025;
+            float grain = (hash(st * uResolution + fract(uTime) * 100.0) - 0.5) * 0.024;
             col += grain;
 
             gl_FragColor = vec4(col, 1.0);
@@ -217,49 +221,90 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
         });
         bgScene.add(new THREE.Mesh(bgGeo, bgMat));
 
-        // 3D Architectural Sculpture positioned gracefully in the right-upper field
+        // Studio PBR Lighting Rig
+        const ambientLight = new THREE.AmbientLight(0xf2efe9, 0.65);
+        const keyLight = new THREE.DirectionalLight(0xf2efe9, 2.4);
+        keyLight.position.set(4, 5, 4);
+        const bronzeRim = new THREE.PointLight(0xc8a97e, 6.5, 16);
+        bronzeRim.position.set(-2.5, -1.8, 3.2);
+        const backLight = new THREE.DirectionalLight(0xc8a97e, 1.4);
+        backLight.position.set(-4, 3, -3);
+        fgScene.add(ambientLight, keyLight, bronzeRim, backLight);
+
+        // Subtle drifting spatial dust particles (140 vertices, 1 draw call)
+        const count = 140;
+        const positions = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) {
+          positions[i * 3] = (Math.random() - 0.5) * 9.5;
+          positions[i * 3 + 1] = (Math.random() - 0.5) * 5.5;
+          positions[i * 3 + 2] = (Math.random() - 0.5) * 4.0 - 0.5;
+        }
+        particleGeo = new THREE.BufferGeometry();
+        particleGeo.setAttribute(
+          "position",
+          new THREE.BufferAttribute(positions, 3)
+        );
+        particleMat = new THREE.PointsMaterial({
+          color: 0xc8a97e,
+          size: 0.026,
+          transparent: true,
+          opacity: 0.42,
+        });
+        const particles = new THREE.Points(particleGeo, particleMat);
+        fgScene.add(particles);
+
+        // Sculpture Holder (loads Blender studio-prism.glb, falls back to procedural wireframe)
         const sculpture = new THREE.Group();
-        sculpture.position.set(1.35, 0.18, 0);
-
-        const baseOcta = new THREE.OctahedronGeometry(1.15, 0);
-        outerEdges = new THREE.EdgesGeometry(baseOcta);
-        baseOcta.dispose();
-        wireMat = new THREE.LineBasicMaterial({
-          color: 0xc8a97e,
-          transparent: true,
-          opacity: 0.26,
-        });
-        const outerFrame = new THREE.LineSegments(outerEdges, wireMat);
-
-        const innerIco = new THREE.IcosahedronGeometry(0.62, 0);
-        innerEdges = new THREE.EdgesGeometry(innerIco);
-        innerIco.dispose();
-        innerMat = new THREE.LineBasicMaterial({
-          color: 0xf2efe9,
-          transparent: true,
-          opacity: 0.16,
-        });
-        const innerFrame = new THREE.LineSegments(innerEdges, innerMat);
-
-        ringGeo = new THREE.TorusGeometry(1.52, 0.008, 8, 72);
-        ringMat = new THREE.MeshBasicMaterial({
-          color: 0xc8a97e,
-          transparent: true,
-          opacity: 0.18,
-        });
-        const orbitRing = new THREE.Mesh(ringGeo, ringMat);
-        orbitRing.rotation.x = Math.PI * 0.36;
-
-        sculpture.add(outerFrame, innerFrame, orbitRing);
+        sculpture.position.set(1.38, 0.14, 0);
         fgScene.add(sculpture);
 
-        // Measure first frame; auto-fallback if slow software rasterization
+        const baseOcta = new THREE.OctahedronGeometry(1.05, 0);
+        fallbackWireGeo = new THREE.EdgesGeometry(baseOcta);
+        baseOcta.dispose();
+        fallbackWireMat = new THREE.LineBasicMaterial({
+          color: 0xc8a97e,
+          transparent: true,
+          opacity: 0.25,
+        });
+        const fallbackMesh = new THREE.LineSegments(
+          fallbackWireGeo,
+          fallbackWireMat
+        );
+        sculpture.add(fallbackMesh);
+
+        const loader = new GLTFLoader();
+        loader.load(
+          "/models/studio-prism.glb",
+          (gltf) => {
+            if (disposed) return;
+            sculpture.remove(fallbackMesh);
+            gltf.scene.scale.setScalar(1.05);
+            gltf.scene.traverse((obj) => {
+              const mesh = obj as import("three").Mesh;
+              if (mesh.isMesh) {
+                if (mesh.geometry) gltfDisposables.push(mesh.geometry);
+                if (Array.isArray(mesh.material)) {
+                  mesh.material.forEach((m) => gltfDisposables.push(m));
+                } else if (mesh.material) {
+                  gltfDisposables.push(mesh.material);
+                }
+              }
+            });
+            sculpture.add(gltf.scene);
+          },
+          undefined,
+          () => {
+            // Keep procedural fallback silently if GLB fails to load
+          }
+        );
+
+        // First-frame budget check
         const t0 = performance.now();
         renderer.clear();
         renderer.render(bgScene, bgCamera);
         renderer.clearDepth();
         renderer.render(fgScene, fgCamera);
-        if (performance.now() - t0 > 28) {
+        if (performance.now() - t0 > 32) {
           teardownWebGL();
           return;
         }
@@ -306,7 +351,7 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
           if (disposed) return;
           rafId = requestAnimationFrame(renderLoop);
           if (!isVisible || document.hidden) return;
-          if (now - lastFrame < 24) return;
+          if (now - lastFrame < 20) return;
           lastFrame = now;
 
           const elapsed = clock.getElapsedTime();
@@ -321,13 +366,19 @@ export function HeroLightField({ paused = false }: HeroLightFieldProps) {
             bgMat.uniforms.uScroll.value = scrollNorm;
           }
 
-          sculpture.rotation.y = elapsed * 0.14 + (pointer.x - 0.5) * 0.45;
+          sculpture.rotation.y = elapsed * 0.16 + (pointer.x - 0.5) * 0.55;
           sculpture.rotation.x =
-            Math.sin(elapsed * 0.25) * 0.15 +
-            (pointer.y - 0.5) * 0.3 +
-            scrollNorm * 0.5;
-          innerFrame.rotation.y = -elapsed * 0.22;
-          orbitRing.rotation.z = elapsed * 0.09;
+            Math.sin(elapsed * 0.3) * 0.16 +
+            (pointer.y - 0.5) * 0.35 +
+            scrollNorm * 0.45;
+          sculpture.position.y = 0.14 + Math.sin(elapsed * 0.55) * 0.07;
+
+          fgCamera.position.x = (pointer.x - 0.5) * 0.35;
+          fgCamera.position.y = 0.08 + (0.5 - pointer.y) * 0.25 - scrollNorm * 0.35;
+          fgCamera.lookAt(0.55, 0, 0);
+
+          particles.rotation.y = elapsed * 0.025;
+          particles.rotation.x = scrollNorm * 0.12;
 
           renderer?.clear();
           renderer?.render(bgScene, bgCamera);

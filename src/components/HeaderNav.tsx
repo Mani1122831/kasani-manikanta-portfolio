@@ -147,7 +147,7 @@ export function HeaderNav({ mode, onModeChange }: HeaderNavProps) {
         )}
 
         {/* Right Controls: Mode Switcher + Resume + Mobile Menu */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
           {/* Dual Mode Switcher */}
           <div
             role="group"
@@ -162,7 +162,7 @@ export function HeaderNav({ mode, onModeChange }: HeaderNavProps) {
               type="button"
               onClick={() => onModeChange("explore")}
               aria-pressed={mode === "explore"}
-              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:gap-1.5 sm:px-3 sm:text-xs ${
                 mode === "explore"
                   ? "bg-[var(--ink-ivory)] text-[var(--bg-obsidian)]"
                   : isQuick
@@ -177,7 +177,7 @@ export function HeaderNav({ mode, onModeChange }: HeaderNavProps) {
               type="button"
               onClick={() => onModeChange("quick")}
               aria-pressed={mode === "quick"}
-              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:gap-1.5 sm:px-3 sm:text-xs ${
                 mode === "quick"
                   ? "bg-[var(--paper-ink)] text-white"
                   : "text-[var(--ink-pewter)] hover:text-[var(--ink-ivory)]"

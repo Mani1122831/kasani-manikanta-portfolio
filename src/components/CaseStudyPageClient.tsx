@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -36,6 +37,9 @@ export function CaseStudyPageClient({
   const fullscreenRef = useRef<HTMLDialogElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
+  const [stageMode, setStageMode] = useState<"visual" | "architecture">(
+    "visual"
+  );
 
   // Scroll progress tracking (passive, lightweight)
   useEffect(() => {
@@ -329,11 +333,38 @@ export function CaseStudyPageClient({
               </div>
             </div>
 
-            {/* Interactive Stage Preview */}
+            {/* Interactive Studio Visual & Architecture Stage Preview */}
             <div className="lg:col-span-5">
               <div className="rounded-2xl border border-[var(--hairline-strong)] bg-[var(--bg-charcoal)]/90 p-5">
-                <div className="mb-3 flex items-center justify-between font-mono-tech text-xs text-[var(--ink-ash)]">
-                  <span>Interactive architecture preview</span>
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-xs text-[var(--ink-ash)]">
+                  <div
+                    role="group"
+                    aria-label="Hero showcase view"
+                    className="inline-flex rounded-md border border-[var(--hairline)] bg-[var(--bg-obsidian)] p-0.5 text-[11px]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setStageMode("visual")}
+                      className={`rounded px-2.5 py-1 transition-colors ${
+                        stageMode === "visual"
+                          ? "bg-[var(--ink-ivory)] text-[var(--bg-obsidian)]"
+                          : "text-[var(--ink-pewter)] hover:text-[var(--ink-ivory)]"
+                      }`}
+                    >
+                      Studio Visual
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStageMode("architecture")}
+                      className={`rounded px-2.5 py-1 transition-colors ${
+                        stageMode === "architecture"
+                          ? "bg-[var(--ink-ivory)] text-[var(--bg-obsidian)]"
+                          : "text-[var(--ink-pewter)] hover:text-[var(--ink-ivory)]"
+                      }`}
+                    >
+                      Architecture
+                    </button>
+                  </div>
                   <button
                     type="button"
                     onClick={() => setFullscreenOpen(true)}
@@ -343,7 +374,21 @@ export function CaseStudyPageClient({
                     <span>Expand</span>
                   </button>
                 </div>
-                <ProjectVisual project={project} />
+
+                {stageMode === "visual" ? (
+                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--bg-obsidian)]">
+                    <Image
+                      src={project.imagePath}
+                      alt={project.imageAlt}
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 42vw"
+                      className="object-cover"
+                    />
+                  </div>
+                ) : (
+                  <ProjectVisual project={project} />
+                )}
               </div>
             </div>
           </div>
@@ -655,6 +700,15 @@ export function CaseStudyPageClient({
           </button>
         </div>
         <div className="space-y-6 p-6 sm:p-8">
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-[var(--hairline)] bg-[var(--bg-obsidian)]">
+            <Image
+              src={project.imagePath}
+              alt={project.imageAlt}
+              fill
+              sizes="90vw"
+              className="object-cover"
+            />
+          </div>
           <ProjectVisual project={project} />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {project.processSteps.map((ps) => (

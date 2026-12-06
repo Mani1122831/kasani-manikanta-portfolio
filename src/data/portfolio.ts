@@ -12,6 +12,8 @@ export interface ProjectCaseStudy {
   tagline: string;
   category: string;
   status: string;
+  imagePath: string;
+  imageAlt: string;
   archetype:
     | "agritrade"
     | "foodova"
@@ -216,6 +218,8 @@ export const projectsData: ProjectCaseStudy[] = [
     tagline: "From Farm to Market. One Intelligent Platform.",
     category: "Full-Stack AI Marketplace",
     status: "Live Deployment · SIH 2026 Concept (SIH26033)",
+    imagePath: "/images/projects/agritrade-hub-ai.webp",
+    imageAlt: "Architectural diorama of terraced agricultural fields and brushed bronze logistics corridors for AgriTrade Hub AI",
     sihRef: "SIH 2026 — SIH26033",
     archetype: "agritrade",
     overview:
@@ -294,6 +298,8 @@ export const projectsData: ProjectCaseStudy[] = [
     tagline: "Intelligent Food Discovery & Ordering Platform.",
     category: "Full-Stack Commerce & Multimodal UI",
     status: "Live Deployment",
+    imagePath: "/images/projects/foodova.webp",
+    imageAlt: "Matte obsidian ceramic tableware and brushed bronze culinary tools on dark slate for FOODOVA",
     archetype: "foodova",
     overview:
       "FOODOVA is an end-to-end food ordering and discovery application uniting MongoDB persistence, OTP account recovery, automated email receipts, and optional Gemini-assisted multimodal browsing.",
@@ -370,6 +376,8 @@ export const projectsData: ProjectCaseStudy[] = [
     tagline: "Evidence-Based Resume & Job Alignment.",
     category: "Applied NLP & Career Intelligence",
     status: "Live Streamlit App",
+    imagePath: "/images/projects/ai-resume-analyzer.webp",
+    imageAlt: "Layered smoked-glass optical plates with etched bronze calibration lines for AI Resume Analyzer",
     archetype: "resume",
     overview:
       "A focused Python + Streamlit utility engineered to compare candidate resumes against target job descriptions while enforcing strict evidence-only grounding and prompt-injection defenses.",
@@ -442,6 +450,8 @@ export const projectsData: ProjectCaseStudy[] = [
     tagline: "Source-Grounded PDF Support Assistant (Smartify AI).",
     category: "Retrieval-Augmented Generation",
     status: "Verified Source Repository",
+    imagePath: "/images/projects/ai-customer-support-chatbot.webp",
+    imageAlt: "Obsidian and frosted-glass acoustic prism above concentric bronze retrieval rings for AI Customer Support Chatbot",
     archetype: "support",
     overview:
       "Smartify AI is a lightweight, transparent PDF-grounded customer support assistant built in Python and Streamlit, demonstrating semantic retrieval without opaque vector-database black boxes.",
@@ -515,6 +525,8 @@ export const projectsData: ProjectCaseStudy[] = [
     tagline: "Full-Lifecycle Developer Co-Pilot Workspace.",
     category: "Generative AI Developer Tooling",
     status: "Verified Source Repository",
+    imagePath: "/images/projects/ai-coding-assistant.webp",
+    imageAlt: "Interlocking anodized gunmetal and champagne-bronze modular engineering sculpture for AI Coding Assistant",
     archetype: "coding",
     overview:
       "A structured Python and Streamlit engineering workspace designed around modular service layers, persistent MongoDB history, user authentication, and automated secret redaction.",
@@ -586,6 +598,8 @@ export const projectsData: ProjectCaseStudy[] = [
     tagline: "Multi-Agent Knowledge Retrieval & Guarded Execution.",
     category: "Agentic AI Architecture",
     status: "Local Architecture Repository · In Active Verification",
+    imagePath: "/images/projects/enterprise-agentic-rag.webp",
+    imageAlt: "Sculptural 3D obsidian and bronze knowledge-graph lattice for Enterprise Agentic RAG",
     archetype: "agentic-rag",
     overview:
       "An architecture-first Agentic RAG platform combining a FastAPI multi-agent backend, PostgreSQL `pgvector` + BM25 hybrid retrieval, Redis caching, safety guardrails, and an automated evaluation harness.",
